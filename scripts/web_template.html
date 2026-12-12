@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDR Activity Funnel Dashboard (made-up practice data)</title>
+<meta name="description" content="SDR activity funnel: calls, connected, meetings, opportunities by week and rep. Built on made-up practice data.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f1f6; --surface-1: #ffffff; --surface-2: #faf6f9; --line: #ebdfe8; --grid: #efe7ed;
+  --text-primary: #1f1a1e; --text-secondary: #675f65; --accent: #6a1b5a;
+  --series-1: #8e3b7e; --series-2: #d2603f;
+  --seq-1: #6a1b5a; --seq-2: #8e3b7e; --seq-3: #b572a6; --seq-4: #d9b3d0;
+  --good: #1e7b34; --good-bg: #dcefe0; --bad: #b3261e; --bad-bg: #fbe1df;
+  --warn-bg: #fdecea; --warn-fg: #9d2219;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #161215; --surface-1: #1f1a1e; --surface-2: #261f25; --line: #362d34; --grid: #2e262c;
+    --text-primary: #f1eaef; --text-secondary: #a89ea6; --accent: #e3a8d6;
+    --series-1: #b866a8; --series-2: #e2773f;
+    --seq-1: #e3a8d6; --seq-2: #c77db8; --seq-3: #9b4f8b; --seq-4: #6a3a60;
+    --good: #6fcf86; --good-bg: #1f3a26; --bad: #ff8a80; --bad-bg: #44201e;
+    --warn-bg: #3a1e1c; --warn-fg: #ffb4ab;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161215; --surface-1: #1f1a1e; --surface-2: #261f25; --line: #362d34; --grid: #2e262c;
+  --text-primary: #f1eaef; --text-secondary: #a89ea6; --accent: #e3a8d6;
+  --series-1: #b866a8; --series-2: #e2773f;
+  --seq-1: #e3a8d6; --seq-2: #c77db8; --seq-3: #9b4f8b; --seq-4: #6a3a60;
+  --good: #6fcf86; --good-bg: #1f3a26; --bad: #ff8a80; --bad-bg: #44201e;
+  --warn-bg: #3a1e1c; --warn-fg: #ffb4ab;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 26px; color: var(--accent); letter-spacing: -0.01em; }
+.sub { color: var(--text-secondary); margin-top: 2px; }
+.banner { margin: 14px 0 16px; padding: 9px 14px; border-radius: 10px; background: var(--warn-bg);
+  color: var(--warn-fg); font-weight: 600; font-size: 13px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; padding: 12px 14px;
+  background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+select, button { font: inherit; color: var(--text-primary); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface-2); padding: 6px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface-1); font-weight: 600; }
+.filters .spacer { flex: 1; }
+.selnote { font-size: 12px; color: var(--bad); font-weight: 600; min-height: 1em; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.tile .k { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--text-secondary); text-transform: uppercase; }
+.tile .v { font-size: 30px; font-weight: 700; color: var(--text-primary); line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 12px; color: var(--text-secondary); }
+.grid { display: grid; grid-template-columns: 5fr 7fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; position: relative; min-width: 0; }
+.card h2 { margin: 0; font-size: 15px; }
+.card .cap { color: var(--text-secondary); font-size: 12px; margin: 2px 0 8px; }
+.card .tog { position: absolute; top: 12px; right: 14px; font-size: 12px; padding: 3px 9px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 2px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legend i.ln { height: 3px; border-radius: 2px; vertical-align: 3px; width: 14px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg .val { fill: var(--text-primary); font-weight: 600; }
+svg .grid line { stroke: var(--grid); }
+svg .axis line, svg .axis path { stroke: var(--line); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.14); opacity: 0; transition: opacity .08s; z-index: 10; min-width: 140px; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; }
+.tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { font-size: 12px; color: var(--text-secondary); font-weight: 600; cursor: pointer; user-select: none; }
+th[aria-sort="descending"]::after { content: " \25BE"; } th[aria-sort="ascending"]::after { content: " \25B4"; }
+tr.sel td { background: var(--surface-2); font-weight: 700; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-weight: 600; font-size: 12px; }
+.pill.good { background: var(--good-bg); color: var(--good); } .pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pill.mid { color: var(--text-secondary); }
+.tablewrap { overflow-x: auto; }
+.insights { margin-top: 14px; }
+.insights ol { margin: 6px 0 0; padding-left: 20px; } .insights li { margin: 4px 0; }
+footer { margin-top: 22px; color: var(--text-secondary); font-size: 12px; }
+footer a { color: var(--accent); }
+@media (max-width: 960px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid, .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SDR Activity Funnel</h1>
+      <div class="sub">Calls &rarr; Connected &rarr; Meetings &rarr; Opportunities, by week and by rep &middot; Q3 2026, 12 weeks, 8 SDRs in 2 teams &middot; PracticeCo (fictional)</div>
+    </div>
+    <button id="theme" type="button" aria-label="Switch light or dark theme">Dark theme</button>
+  </header>
+  <div class="banner" role="note">MADE-UP PRACTICE DATA. The company, the 8 SDRs and every number on this page are invented for portfolio practice. They are not real sales results.</div>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label>Team <span class="seg" id="team"></span></label>
+    <label>Rep <select id="rep"></select></label>
+    <label>Week from <select id="w1"></select></label>
+    <label>Week to <select id="w2"></select></label>
+    <div class="spacer"></div>
+    <button id="reset" type="button">Reset filters</button>
+  </div>
+  <div class="selnote" id="selnote" aria-live="polite"></div>
+
+  <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+  <div class="grid">
+    <section class="card"><h2>Funnel: calls to opportunities</h2>
+      <p class="cap">Bar length is to scale. Arrows show conversion from the previous stage.</p>
+      <button class="tog" data-for="funnel" type="button">Table</button>
+      <div id="funnel"></div></section>
+    <section class="card"><h2>Meetings and opportunities by week</h2>
+      <p class="cap">Hover a week for details.</p>
+      <button class="tog" data-for="weekly" type="button">Table</button>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Meetings</span><span><i style="background:var(--series-2)"></i>Opportunities</span></div>
+      <div id="weekly"></div></section>
+  </div>
+  <div class="grid3">
+    <section class="card"><h2>Connect rate by week and team</h2>
+      <p class="cap">Connected &divide; calls. Mid-Market moved its calling block to 4&ndash;6 pm from W07.</p>
+      <button class="tog" data-for="connect" type="button">Table</button>
+      <div class="legend"><span><i class="ln" style="background:var(--series-1)"></i>Enterprise</span><span><i class="ln" style="background:var(--series-2)"></i>Mid-Market</span></div>
+      <div id="connect"></div></section>
+    <section class="card"><h2>Connect rate by hour of day and team</h2>
+      <p class="cap">Within the selected weeks. Hours with fewer than 30 calls are hidden.</p>
+      <button class="tog" data-for="hourly" type="button">Table</button>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Enterprise</span><span><i style="background:var(--series-2)"></i>Mid-Market</span></div>
+      <div id="hourly"></div></section>
+  </div>
+
+  <section class="card" style="margin-top:14px"><h2>Rep leaderboard</h2>
+    <p class="cap">Week range and team filters apply; the selected rep is highlighted. Attainment = opportunities &divide; sum of weekly targets for the weeks the rep worked. Click a header to sort.</p>
+    <div class="tablewrap"><table id="board"></table></div></section>
+
+  <section class="card insights"><h2>What the made-up data shows (full quarter)</h2>
+    <ol>
+      <li>Mid-Market's connect rate goes from 9.0% (W01&ndash;W06) to 12.1% (W07&ndash;W12) after its calls move to 4&ndash;6 pm. Next step: test the same block with Enterprise.</li>
+      <li>Divya Raman makes the most dials (4,401) but has the lowest Mid-Market connect rate (8.6%). Coach on list quality and openers, not more volume.</li>
+      <li>Vikram Nair books meetings at a normal rate, but only 30% become opportunities (all-rep average 48%). Review his discovery calls with the AE.</li>
+      <li>Karthik Iyer joined in W03 and reached full call volume by W07, on plan for a new hire.</li>
+      <li>Rohan Das makes the fewest dials but converts 71% of meetings to opportunities, the best on the team.</li>
+    </ol>
+    <p class="cap" style="margin-top:8px">These patterns were planted in the data generator on purpose so the dashboard has something to find.</p>
+  </section>
+
+  <footer>Built by Maria Sherlin A as an SDR / Sales Operations practice project. The same data powers an Excel workbook (SUMIFS + drop-downs) and a Power BI report (star schema + DAX).
+    Source and method: <a href="https://github.com/MariaSherlin-A/sdr-activity-dashboard">github.com/MariaSherlin-A/sdr-activity-dashboard</a>. All data is made up.</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => n.toLocaleString("en-US");
+const pct = (x, d = 1) => (isFinite(x) ? (x * 100).toFixed(d) + "%" : "-");
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const TEAMS = ["All teams", "Mid-Market", "Enterprise"];
+const state = { team: "All teams", rep: "All reps", w1: 1, w2: 12, views: {}, sort: { key: "att", dir: -1 } };
+const weeks = D.weeks.map((w) => w.no);
+
+// ---------- filters
+function initFilters() {
+  const seg = $("#team");
+  TEAMS.forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", t === state.team);
+    b.onclick = () => { state.team = t; render(); };
+    seg.appendChild(b);
+  });
+  $("#rep").innerHTML = ["All reps", ...D.reps.map((r) => r.name)].map((n) => `<option>${n}</option>`).join("");
+  const wopts = D.weeks.map((w) => `<option value="${w.no}">${w.label}</option>`).join("");
+  $("#w1").innerHTML = wopts; $("#w2").innerHTML = wopts;
+  $("#w1").value = 1; $("#w2").value = 12;
+  $("#rep").onchange = (e) => { state.rep = e.target.value; render(); };
+  $("#w1").onchange = (e) => { state.w1 = +e.target.value; render(); };
+  $("#w2").onchange = (e) => { state.w2 = +e.target.value; render(); };
+  $("#reset").onclick = () => { Object.assign(state, { team: "All teams", rep: "All reps", w1: 1, w2: 12 });
+    $("#rep").value = "All reps"; $("#w1").value = 1; $("#w2").value = 12; render(); };
+  document.querySelectorAll(".tog").forEach((b) => b.onclick = () => {
+    const k = b.dataset.for; state.views[k] = !state.views[k]; b.textContent = state.views[k] ? "Chart" : "Table"; render(); });
+  const th = $("#theme");
+  const sync = () => { const dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    th.textContent = dark ? "Light theme" : "Dark theme"; return dark; };
+  th.onclick = () => { document.documentElement.dataset.theme = sync() ? "light" : "dark"; sync(); render(); };
+  sync();
+}
+
+// ---------- data
+const lo = () => Math.min(state.w1, state.w2), hi = () => Math.max(state.w1, state.w2);
+const repOk = (ri, ignoreRep) => { const r = D.reps[ri];
+  return (state.team === "All teams" || r.team === state.team) && (ignoreRep || state.rep === "All reps" || r.name === state.rep); };
+function sum(filter) { const t = { calls: 0, conn: 0, meet: 0, opp: 0 };
+  for (const c of D.cube) if (filter(c)) { t.calls += c[3]; t.conn += c[4]; t.meet += c[5]; t.opp += c[6]; } return t; }
+const inWeeks = (w) => w >= lo() && w <= hi();
+function target(filter) { let t = 0; for (const x of D.targets) if (filter(x)) t += x[2]; return t; }
+
+// ---------- tooltip
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hideTip = () => tip.style.opacity = 0;
+const sw = (c) => `<i style="background:${c}"></i>`;
+
+// ---------- svg helpers
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+function svgBox(host, h) { host.innerHTML = ""; const w = host.clientWidth || 500;
+  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, height: h, role: "img" }, host); return [s, w]; }
+// Smallest round step (1, 2, 2.5, 5 x 10^n) giving at most 5 ticks; axis top = step x ticks.
+function niceMax(v) { v = Math.max(v, 1e-9); const p = Math.pow(10, Math.floor(Math.log10(v / 5)));
+  for (const m of [1, 2, 2.5, 5, 10, 20]) { const step = m * p, n = Math.ceil(v / step - 1e-9); if (n <= 5) return { max: step * n, n }; } }
+function yAxis(s, x0, x1, y, h, ax, f) { const g = el("g", { class: "grid" }, s), max = ax.max, n = ax.n;
+  for (let i = 0; i <= n; i++) { const v = (max / n) * i, yy = y + h - (h * i) / n;
+    el("line", { x1: x0, x2: x1, y1: yy, y2: yy }, g);
+    const t = el("text", { x: x0 - 6, y: yy + 4, "text-anchor": "end" }, s); t.textContent = f(v); } }
+function barPath(x, y, w, h, r = 4) { if (h <= 0) return ""; r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function table(host, cols, rows) { host.innerHTML = `<div class="tablewrap"><table><thead><tr>${cols.map((c, i) => `<th class="${i ? "" : "l"}">${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td class="${i ? "" : "l"}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+
+// ---------- views
+function renderTiles(t, tgt) {
+  const att = tgt ? t.opp / tgt : NaN;
+  const tiles = [["Calls", fmt(t.calls), `Weeks ${lo()} to ${hi()}`], ["Connected", fmt(t.conn), `${pct(t.conn / t.calls)} of calls`],
+    ["Meetings", fmt(t.meet), `${pct(t.meet / t.conn)} of connects`], ["Opportunities", fmt(t.opp), `${pct(t.opp / t.meet)} of meetings`],
+    ["Opp target attainment", pct(att), `${fmt(t.opp)} of ${fmt(tgt)} target opps`]];
+  $("#tiles").innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+}
+
+function renderFunnel(t) {
+  const host = $("#funnel"), stages = [["Calls", t.calls], ["Connected", t.conn], ["Meetings", t.meet], ["Opportunities", t.opp]];
+  if (state.views.funnel) return table(host, ["Stage", "Count", "From previous", "From calls"],
+    stages.map(([n, v], i) => [n, fmt(v), i ? pct(v / stages[i - 1][1]) : "-", pct(v / t.calls, 2)]));
+  const rowH = 58, [s, w] = svgBox(host, rowH * 4 + 4), lab = 104, max = Math.max(1, t.calls), bw = w - lab - 70;
+  const cols = [css("--seq-1"), css("--seq-2"), css("--seq-3"), css("--seq-4")];
+  stages.forEach(([n, v], i) => {
+    const y = i * rowH + 18, len = Math.max(v > 0 ? 3 : 0, (v / max) * bw);
+    const name = el("text", { x: 0, y: y + 15 }, s); name.textContent = n; name.setAttribute("class", "val");
+    const r = el("rect", { x: lab, y, width: len, height: 22, rx: 4, fill: cols[i] }, s);
+    const tv = el("text", { x: lab + len + 8, y: y + 15, class: "val" }, s); tv.textContent = fmt(v);
+    if (i) { const c = el("text", { x: lab, y: y - 4 }, s); c.textContent = `↓ ${pct(v / stages[i - 1][1])} of ${stages[i - 1][0].toLowerCase()}`; }
+    const hit = el("rect", { x: 0, y: y - 4, width: w, height: 30, fill: "transparent" }, s);
+    hit.onmousemove = (e) => showTip(e, `<b>${n}</b><div class="row"><span>Count</span><span>${fmt(v)}</span></div>` +
+      (i ? `<div class="row"><span>From ${stages[i - 1][0].toLowerCase()}</span><span>${pct(v / stages[i - 1][1])}</span></div>` : "") +
+      `<div class="row"><span>From calls</span><span>${pct(v / t.calls, 2)}</span></div>`);
+    hit.onmouseleave = hideTip;
+  });
+}
+
+function renderWeekly() {
+  const host = $("#weekly");
+  const data = weeks.map((wk) => ({ wk, ...sum((c) => c[1] === wk && repOk(c[0])) }));
+  if (state.views.weekly) return table(host, ["Week", "Calls", "Connected", "Meetings", "Opportunities", "Opp rate"],
+    data.map((d) => [D.weeks[d.wk - 1].label, fmt(d.calls), fmt(d.conn), fmt(d.meet), fmt(d.opp), pct(d.opp / d.meet)]));
+  const H = 250, [s, w] = svgBox(host, H), L = 34, R = 6, T = 8, B = 26, ph = H - T - B, pw = w - L - R;
+  const ax = niceMax(Math.max(1, ...data.map((d) => d.meet))), max = ax.max;
+  yAxis(s, L, w - R, T, ph, ax, (v) => Math.round(v));
+  const band = pw / data.length, bw = Math.min(16, (band - 10) / 2);
+  const c1 = css("--series-1"), c2 = css("--series-2");
+  data.forEach((d, i) => {
+    const x = L + i * band + band / 2, dim = !inWeeks(d.wk);
+    [[d.meet, c1, -bw - 1], [d.opp, c2, 1]].forEach(([v, c, off]) => {
+      const h = (v / max) * ph; el("path", { d: barPath(x + off, T + ph - h, bw, h), fill: c, opacity: dim ? 0.28 : 1 }, s); });
+    if (band >= 34 || i % 2 === 0) { const t = el("text", { x, y: H - 8, "text-anchor": "middle" }, s); t.textContent = "W" + String(d.wk).padStart(2, "0"); }
+    const hit = el("rect", { x: x - band / 2, y: T, width: band, height: ph, fill: "transparent" }, s);
+    hit.onmousemove = (e) => showTip(e, `<b>${D.weeks[d.wk - 1].label}${dim ? " (outside range)" : ""}</b>` +
+      `<div class="row"><span>${sw(c1)}Meetings</span><span>${d.meet}</span></div><div class="row"><span>${sw(c2)}Opportunities</span><span>${d.opp}</span></div>` +
+      `<div class="row"><span>Calls</span><span>${fmt(d.calls)}</span></div><div class="row"><span>Connect rate</span><span>${pct(d.conn / d.calls)}</span></div>`);
+    hit.onmouseleave = hideTip;
+  });
+}
+
+function teamSeries() {
+  const teams = ["Enterprise", "Mid-Market"].filter((t) => state.team === "All teams" || state.team === t);
+  return teams.map((t) => ({ t, color: css(t === "Enterprise" ? "--series-1" : "--series-2") }));
+}
+
+function renderConnect() {
+  const host = $("#connect"), series = teamSeries();
+  const rows = series.map(({ t, color }) => ({ t, color, pts: weeks.map((wk) => {
+    const x = sum((c) => c[1] === wk && D.reps[c[0]].team === t && (state.rep === "All reps" || D.reps[c[0]].name === state.rep));
+    return { wk, v: x.calls ? x.conn / x.calls : null, calls: x.calls }; }) }));
+  if (state.views.connect) return table(host, ["Week", ...rows.map((r) => r.t)],
+    weeks.map((wk, i) => [D.weeks[i].label, ...rows.map((r) => r.pts[i].v == null ? "-" : pct(r.pts[i].v))]));
+  const H = 230, [s, w] = svgBox(host, H), L = 40, R = 76, T = 8, B = 26, ph = H - T - B, pw = w - L - R;
+  const vals = rows.flatMap((r) => r.pts.map((p) => p.v)).filter((v) => v != null);
+  const ax = niceMax(Math.max(0.01, ...vals)), max = ax.max;
+  yAxis(s, L, w - R, T, ph, ax, (v) => pct(v, 0));
+  const X = (i) => L + (pw * i) / (weeks.length - 1), Y = (v) => T + ph - (v / max) * ph;
+  weeks.forEach((wk, i) => { if (i % 2 === 0 || pw > 420) { const t = el("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, s); t.textContent = "W" + String(wk).padStart(2, "0"); } });
+  const x7 = X(6); el("line", { x1: x7, x2: x7, y1: T, y2: T + ph, stroke: css("--text-secondary"), "stroke-dasharray": "3 3", opacity: .6 }, s);
+  const nt = el("text", { x: x7 + 4, y: T + ph - 6 }, s); nt.textContent = "4–6 pm block (Mid-Market)";
+  const ends = [];
+  rows.forEach((r) => {
+    const segs = []; let cur = [];
+    r.pts.forEach((p, i) => { if (p.v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([X(i), Y(p.v)]); });
+    if (cur.length) segs.push(cur);
+    segs.forEach((sg) => el("path", { d: "M" + sg.map((p) => p.join(",")).join("L"), fill: "none", stroke: r.color, "stroke-width": 2, "stroke-linejoin": "round" }, s));
+    const last = [...r.pts].reverse().find((p) => p.v != null);
+    if (last) ends.push({ y: Y(last.v), t: r.t, x: X(r.pts.indexOf(last)), c: r.color });
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  ends.forEach((e) => { const t = el("text", { x: e.x + 8, y: e.y + 4, class: "val" }, s); t.textContent = e.t; });
+  // crosshair
+  const cross = el("line", { y1: T, y2: T + ph, stroke: css("--text-secondary"), opacity: 0 }, s);
+  const dots = rows.map((r) => el("circle", { r: 4.5, fill: r.color, stroke: css("--surface-1"), "stroke-width": 2, opacity: 0 }, s));
+  const hit = el("rect", { x: L, y: T, width: pw, height: ph, fill: "transparent" }, s);
+  hit.onmousemove = (e) => { const bb = s.getBoundingClientRect(), sx = (e.clientX - bb.left) * (w / bb.width);
+    const i = Math.max(0, Math.min(weeks.length - 1, Math.round(((sx - L) / pw) * (weeks.length - 1))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("opacity", .5);
+    rows.forEach((r, k) => { const p = r.pts[i]; if (p.v == null) { dots[k].setAttribute("opacity", 0); return; }
+      dots[k].setAttribute("cx", X(i)); dots[k].setAttribute("cy", Y(p.v)); dots[k].setAttribute("opacity", 1); });
+    showTip(e, `<b>${D.weeks[i].label}</b>` + rows.map((r) => `<div class="row"><span>${sw(r.color)}${r.t}</span><span>${r.pts[i].v == null ? "-" : pct(r.pts[i].v)}</span></div>`).join("")); };
+  hit.onmouseleave = () => { hideTip(); cross.setAttribute("opacity", 0); dots.forEach((d) => d.setAttribute("opacity", 0)); };
+}
+
+function renderHourly() {
+  const host = $("#hourly"), series = teamSeries(), hours = [9, 10, 11, 12, 14, 15, 16, 17];
+  const rows = series.map(({ t, color }) => ({ t, color, pts: hours.map((h) => {
+    const x = sum((c) => c[2] === h && inWeeks(c[1]) && D.reps[c[0]].team === t && (state.rep === "All reps" || D.reps[c[0]].name === state.rep));
+    return { h, calls: x.calls, v: x.calls >= 30 ? x.conn / x.calls : null }; }) }));
+  const hl = (h) => (h > 12 ? h - 12 : h) + (h >= 12 ? " pm" : " am");
+  if (state.views.hourly) return table(host, ["Hour", ...rows.flatMap((r) => [r.t + " calls", r.t + " connect rate"])],
+    hours.map((h, i) => [hl(h), ...rows.flatMap((r) => [fmt(r.pts[i].calls), r.pts[i].v == null ? "-" : pct(r.pts[i].v)])]));
+  const H = 230, [s, w] = svgBox(host, H), L = 40, R = 6, T = 8, B = 26, ph = H - T - B, pw = w - L - R;
+  const vals = rows.flatMap((r) => r.pts.map((p) => p.v)).filter((v) => v != null);
+  const ax = niceMax(Math.max(0.01, ...vals)), max = ax.max;
+  yAxis(s, L, w - R, T, ph, ax, (v) => pct(v, 0));
+  const band = pw / hours.length, n = rows.length, bw = Math.min(18, (band - 10) / n);
+  hours.forEach((h, i) => {
+    const x0 = L + i * band + band / 2 - (n * bw + (n - 1) * 2) / 2;
+    rows.forEach((r, k) => { const p = r.pts[i]; if (p.v == null) return; const hh = (p.v / max) * ph;
+      el("path", { d: barPath(x0 + k * (bw + 2), T + ph - hh, bw, hh), fill: r.color }, s); });
+    const t = el("text", { x: L + i * band + band / 2, y: H - 8, "text-anchor": "middle" }, s); t.textContent = hl(h);
+    const hit = el("rect", { x: L + i * band, y: T, width: band, height: ph, fill: "transparent" }, s);
+    hit.onmousemove = (e) => showTip(e, `<b>${hl(h)} to ${hl(h + 1)}</b>` + rows.map((r) => `<div class="row"><span>${sw(r.color)}${r.t}</span><span>${r.pts[i].v == null ? "-" : pct(r.pts[i].v)} (${fmt(r.pts[i].calls)} calls)</span></div>`).join(""));
+    hit.onmouseleave = hideTip;
+  });
+}
+
+function renderBoard() {
+  const rows = D.reps.map((r, ri) => { if (!(state.team === "All teams" || r.team === state.team)) return null;
+    const x = sum((c) => c[0] === ri && inWeeks(c[1])), tg = target((t) => t[0] === ri && inWeeks(t[1]));
+    return { name: r.name, team: r.team, calls: x.calls, conn: x.conn, cr: x.conn / x.calls, meet: x.meet, opp: x.opp,
+      or: x.opp / x.meet, tgt: tg, att: tg ? x.opp / tg : NaN }; }).filter(Boolean);
+  const k = state.sort.key, dir = state.sort.dir;
+  rows.sort((a, b) => { const av = a[k], bv = b[k]; if (typeof av === "string") return dir * av.localeCompare(bv);
+    return dir * ((isFinite(av) ? av : -1) - (isFinite(bv) ? bv : -1)); });
+  const cols = [["name", "Rep"], ["team", "Team"], ["calls", "Calls"], ["conn", "Connected"], ["cr", "Connect rate"], ["meet", "Meetings"],
+    ["opp", "Opportunities"], ["or", "Opp rate"], ["tgt", "Opp target"], ["att", "Opp attainment"]];
+  const status = (a) => !isFinite(a) ? `<span class="pill mid">no activity</span>` : a >= 1 ? `<span class="pill good">✓ ${pct(a, 0)} on target</span>`
+    : a < 0.85 ? `<span class="pill bad">! ${pct(a, 0)} under 85%</span>` : `<span class="pill mid">${pct(a, 0)}</span>`;
+  $("#board").innerHTML = `<thead><tr>${cols.map(([key, lab], i) => `<th class="${i < 2 ? "l" : ""}" data-k="${key}" aria-sort="${key === k ? (dir < 0 ? "descending" : "ascending") : "none"}" tabindex="0">${lab}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((r) => `<tr class="${r.name === state.rep ? "sel" : ""}"><td class="l">${r.name}</td><td class="l">${r.team}</td><td>${fmt(r.calls)}</td><td>${fmt(r.conn)}</td><td>${pct(r.cr)}</td><td>${r.meet}</td><td>${r.opp}</td><td>${pct(r.or)}</td><td>${r.tgt}</td><td>${status(r.att)}</td></tr>`).join("") + "</tbody>";
+  $("#board").querySelectorAll("th").forEach((th) => { const go = () => { const key = th.dataset.k;
+    state.sort = { key, dir: state.sort.key === key ? -state.sort.dir : (key === "name" || key === "team" ? 1 : -1) }; renderBoard(); };
+    th.onclick = go; th.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+}
+
+function render() {
+  document.querySelectorAll("#team button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === state.team));
+  const repTeam = state.rep !== "All reps" ? D.reps.find((r) => r.name === state.rep).team : null;
+  $("#selnote").textContent = repTeam && state.team !== "All teams" && repTeam !== state.team ? `${state.rep} is in ${repTeam}, not ${state.team}, so the numbers are zero.` : "";
+  const t = sum((c) => inWeeks(c[1]) && repOk(c[0]));
+  const tg = target((x) => inWeeks(x[1]) && repOk(x[0]));
+  renderTiles(t, tg); renderFunnel(t); renderWeekly(); renderConnect(); renderHourly(); renderBoard();
+}
+initFilters(); render();
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+</script>
+</body>
+</html>

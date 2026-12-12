@@ -1,0 +1,6 @@
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+# verify_excel.py only (Windows + Microsoft Excel):
+pywin32>=306; sys_platform == "win32"
+Pillow>=10.0

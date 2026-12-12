@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+~$*.xlsx
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix.bak
+.DS_Store
+Thumbs.db
+notes/

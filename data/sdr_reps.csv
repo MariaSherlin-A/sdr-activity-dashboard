@@ -1,0 +1,9 @@
+rep_id,rep_name,team,start_date,target_calls_per_week,target_connected_per_week,target_meetings_per_week,target_opportunities_per_week,data_source
+SDR-01,Aarav Menon,Mid-Market,2025-11-03,300,30,5,3,MADE-UP PRACTICE DATA
+SDR-02,Divya Raman,Mid-Market,2026-02-02,300,30,5,3,MADE-UP PRACTICE DATA
+SDR-03,Karthik Iyer,Mid-Market,2026-07-20,300,30,5,3,MADE-UP PRACTICE DATA
+SDR-04,Meera Pillai,Mid-Market,2025-06-09,300,30,5,3,MADE-UP PRACTICE DATA
+SDR-05,Rohan Das,Enterprise,2025-09-15,220,19,4,2,MADE-UP PRACTICE DATA
+SDR-06,Sneha Kapoor,Enterprise,2026-01-12,220,19,4,2,MADE-UP PRACTICE DATA
+SDR-07,Vikram Nair,Enterprise,2025-04-21,220,19,4,2,MADE-UP PRACTICE DATA
+SDR-08,Ananya Rao,Enterprise,2026-03-02,220,19,4,2,MADE-UP PRACTICE DATA

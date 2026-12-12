@@ -1,0 +1,69 @@
+table Targets
+	lineageTag: 91f336b9-cb9b-55f2-a8c4-8db28e088b61
+
+	column rep_id
+		dataType: string
+		lineageTag: fe46c123-68ca-5bda-8cb8-bcb0e5a74c97
+		summarizeBy: none
+		sourceColumn: rep_id
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 310b1e68-eb0c-5ce4-8040-fae021263e67
+		summarizeBy: none
+		sourceColumn: week_no
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_calls
+		dataType: int64
+		formatString: 0
+		lineageTag: 6417520f-c4c0-5b20-a0f4-b7e28d2f53bc
+		summarizeBy: sum
+		sourceColumn: target_calls
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_connected
+		dataType: int64
+		formatString: 0
+		lineageTag: d971479e-e068-5030-b325-94db49ecca00
+		summarizeBy: sum
+		sourceColumn: target_connected
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_meetings
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ef6785a-12d8-5a9d-bf93-60faea4e432f
+		summarizeBy: sum
+		sourceColumn: target_meetings
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_opportunities
+		dataType: int64
+		formatString: 0
+		lineageTag: e580bfa8-255e-5bf5-92e3-7db1d10625fd
+		summarizeBy: sum
+		sourceColumn: target_opportunities
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Targets = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sdr_rep_week_targets.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"rep_id", type text}, {"week_no", Int64.Type}, {"target_calls", Int64.Type}, {"target_connected", Int64.Type}, {"target_meetings", Int64.Type}, {"target_opportunities", Int64.Type}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

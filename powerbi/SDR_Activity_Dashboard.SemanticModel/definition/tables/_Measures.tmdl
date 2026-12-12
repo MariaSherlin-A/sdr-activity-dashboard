@@ -1,0 +1,125 @@
+table _Measures
+	lineageTag: 85e90c9b-01d3-5bf4-8714-afaf7d9e850f
+
+	measure Calls = COUNTROWS ( Activity )
+		formatString: #,0
+		displayFolder: 1 Funnel
+		lineageTag: 5dc12426-e80b-5fe8-ab7e-5dca2a00580f
+
+	measure Connected = SUM ( Activity[connected] )
+		formatString: #,0
+		displayFolder: 1 Funnel
+		lineageTag: 98c343aa-71ab-59bc-9308-9de56497682b
+
+	measure Meetings = SUM ( Activity[meeting] )
+		formatString: #,0
+		displayFolder: 1 Funnel
+		lineageTag: 6731ac92-d29a-50f7-bc0f-fc634bbbcb0a
+
+	measure Opportunities = SUM ( Activity[opportunity] )
+		formatString: #,0
+		displayFolder: 1 Funnel
+		lineageTag: ebd48f6d-8e30-5500-babd-a2f9e804b483
+
+	measure 'Connect Rate' = DIVIDE ( [Connected], [Calls] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Conversion
+		lineageTag: cd0e5d0c-11d7-5dd9-bcae-da0b87e2e8d3
+
+	measure 'Meeting Rate' = DIVIDE ( [Meetings], [Connected] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Conversion
+		lineageTag: f6a3aeea-f0dc-5be4-ba97-9a59981adb23
+
+	measure 'Opp Rate' = DIVIDE ( [Opportunities], [Meetings] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Conversion
+		lineageTag: ab6418d4-51f5-5e64-aeae-6392bd40f6bc
+
+	measure 'Call to Opp Rate' = DIVIDE ( [Opportunities], [Calls] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Conversion
+		lineageTag: c6c6284d-a322-5ac3-9713-cccb3b80081c
+
+	measure 'Opps per 100 Calls' = DIVIDE ( [Opportunities] * 100, [Calls] )
+		formatString: 0.00
+		displayFolder: 2 Conversion
+		lineageTag: 6efef777-e192-5af1-b863-f0cab1ff8ba7
+
+	measure 'Call Target' = SUM ( Targets[target_calls] )
+		formatString: #,0
+		displayFolder: 3 Targets
+		lineageTag: 1b43fe49-76d2-5f87-9987-4a0b402af904
+
+	measure 'Meeting Target' = SUM ( Targets[target_meetings] )
+		formatString: #,0
+		displayFolder: 3 Targets
+		lineageTag: 167cfbe8-2b81-5b61-aa36-2ca9d1e2d0d5
+
+	measure 'Opp Target' = SUM ( Targets[target_opportunities] )
+		formatString: #,0
+		displayFolder: 3 Targets
+		lineageTag: a0dfa782-c49a-5235-8352-3c3640636899
+
+	measure 'Call Attainment' = DIVIDE ( [Calls], [Call Target] )
+		formatString: 0%;-0%;0%
+		displayFolder: 3 Targets
+		lineageTag: 18e9df3a-1ead-5388-9e02-c8180ae615e4
+
+	measure 'Meeting Attainment' = DIVIDE ( [Meetings], [Meeting Target] )
+		formatString: 0%;-0%;0%
+		displayFolder: 3 Targets
+		lineageTag: 102b0da8-4e41-5ba8-9b7a-ffe32b311584
+
+	measure 'Opp Attainment' = DIVIDE ( [Opportunities], [Opp Target] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Targets
+		lineageTag: 65054c83-5496-596d-9d27-54810ebfcc3c
+
+	measure 'Attainment Background' = SWITCH ( TRUE (), ISBLANK ( [Opp Attainment] ), BLANK (), [Opp Attainment] >= 1, "#D5ECD8", [Opp Attainment] < 0.85, "#F6C9CC", "#FFFFFF" )
+		displayFolder: 3 Targets
+		lineageTag: 7061ac09-b10a-558c-8a8a-8dbd926b4ae1
+
+	measure 'Active Reps' = DISTINCTCOUNT ( Activity[rep_id] )
+		formatString: 0
+		displayFolder: 4 Team
+		lineageTag: 1682226d-9874-5d2f-b75f-bf26ba7ec4cf
+
+	measure 'Calls per Rep per Week' = DIVIDE ( [Calls], COUNTROWS ( SUMMARIZE ( Activity, Activity[rep_id], Activity[week_no] ) ) )
+		formatString: #,0
+		displayFolder: 4 Team
+		lineageTag: 03c1112e-11f4-5aa0-94df-88a1cf1b8e2a
+
+	measure 'Opps Prev Week' = VAR w = MAX ( Weeks[week_no] ) RETURN CALCULATE ( [Opportunities], REMOVEFILTERS ( Weeks ), Weeks[week_no] = w - 1 )
+		formatString: #,0
+		displayFolder: 4 Team
+		lineageTag: dfefeaf6-bf7e-536a-b9b2-b37caedd24eb
+
+	measure 'Stage Count' = SWITCH ( SELECTEDVALUE ( 'Funnel Stage'[Stage] ), "Calls", [Calls], "Connected", [Connected], "Meetings", [Meetings], "Opportunities", [Opportunities] )
+		formatString: #,0
+		displayFolder: 1 Funnel
+		lineageTag: 1d710984-13cf-5e27-aafd-74dbc12f9ff8
+
+	measure 'Stage Conversion' = SWITCH ( SELECTEDVALUE ( 'Funnel Stage'[Stage] ), "Calls", 1, "Connected", [Connect Rate], "Meetings", [Meeting Rate], "Opportunities", [Opp Rate] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Funnel
+		lineageTag: 67d31c8a-6324-5232-81f7-976a5b1afe09
+
+	measure 'Data Label' = "MADE-UP PRACTICE DATA - fictional company, people and numbers"
+		displayFolder: 5 Labels
+		lineageTag: 794a0ab0-a68b-59ef-acfa-dfbb6befe4d2
+
+	measure 'Selection Title' = VAR t = IF ( ISFILTERED ( Reps[team] ), CONCATENATEX ( VALUES ( Reps[team] ), Reps[team], ", " ), "All teams" ) VAR r = IF ( ISFILTERED ( Reps[rep_name] ), CONCATENATEX ( VALUES ( Reps[rep_name] ), Reps[rep_name], ", " ), "all reps" ) VAR w = "weeks " & MIN ( Activity[week_no] ) & "-" & MAX ( Activity[week_no] ) RETURN t & " | " & r & " | " & w
+		displayFolder: 5 Labels
+		lineageTag: c08136cb-8716-5e1d-874c-dce7fa5f0bc8
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 91dc7332-5105-5e7c-ac5a-edca0171a716
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", BLANK () )

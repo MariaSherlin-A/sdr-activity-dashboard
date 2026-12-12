@@ -1,0 +1,21 @@
+table 'Funnel Stage'
+	lineageTag: 709dc1d5-a228-5514-9c2b-0ecb13e21c5f
+
+	column Stage
+		dataType: string
+		lineageTag: ab3a257e-fc7b-5789-a16c-033a6557c7fc
+		summarizeBy: none
+		sourceColumn: [Stage]
+		sortByColumn: 'Stage Order'
+
+	column 'Stage Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 37ebd4dd-f1cf-575e-b825-6120de94324a
+		summarizeBy: none
+		sourceColumn: [Stage Order]
+
+	partition 'Funnel Stage' = calculated
+		mode: import
+		source = DATATABLE ( "Stage", STRING, "Stage Order", INTEGER, { { "Calls", 1 }, { "Connected", 2 }, { "Meetings", 3 }, { "Opportunities", 4 } } )

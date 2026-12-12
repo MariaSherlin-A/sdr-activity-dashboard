@@ -1,0 +1,112 @@
+table Activity
+	lineageTag: c7622ca5-5356-5ce6-b4ff-267341f3343e
+
+	column activity_id
+		dataType: string
+		lineageTag: afcf50c6-3889-5c6c-a9b2-0359e628975b
+		summarizeBy: none
+		sourceColumn: activity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column call_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fbe21102-cfa1-54ac-90fb-73d38785986f
+		summarizeBy: none
+		sourceColumn: call_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_no
+		dataType: int64
+		formatString: 0
+		lineageTag: a9c31d70-123a-5b43-8bd4-2ff72fa94a55
+		summarizeBy: none
+		sourceColumn: week_no
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: cd916b90-c47e-50d8-be3b-a4ff0ac5fcf7
+		summarizeBy: none
+		sourceColumn: week_start
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column call_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 708c5473-5d28-5c9d-a932-ed4e88685833
+		summarizeBy: none
+		sourceColumn: call_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column rep_id
+		dataType: string
+		lineageTag: 081988ef-11eb-55e6-b82f-73c902533b0f
+		summarizeBy: none
+		sourceColumn: rep_id
+		isHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column connected
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fe9ff26-acf6-555d-880e-a6fe463158a0
+		summarizeBy: sum
+		sourceColumn: connected
+
+		annotation SummarizationSetBy = Automatic
+
+	column meeting
+		dataType: int64
+		formatString: 0
+		lineageTag: 78132aae-4098-5c77-b342-464db915f31c
+		summarizeBy: sum
+		sourceColumn: meeting
+
+		annotation SummarizationSetBy = Automatic
+
+	column opportunity
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c75b825-e80d-5782-8ba3-4e8ea1a4c37d
+		summarizeBy: sum
+		sourceColumn: opportunity
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: 4ff5f605-60b1-5600-ba15-908a67d2b0c1
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_source
+		dataType: string
+		lineageTag: dfcb3038-aef4-544b-9543-4214baacf50a
+		summarizeBy: none
+		sourceColumn: data_source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Activity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sdr_activity_log.csv"),[Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"activity_id", type text}, {"call_date", type date}, {"week_no", Int64.Type}, {"week_start", type date}, {"call_hour", Int64.Type}, {"rep_id", type text}, {"connected", Int64.Type}, {"meeting", Int64.Type}, {"opportunity", Int64.Type}, {"outcome", type text}, {"data_source", type text}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

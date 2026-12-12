@@ -1,0 +1,36 @@
+{
+  "name": "SDR Plum",
+  "dataColors": [
+    "#8E3B7E",
+    "#D2603F",
+    "#B572A6",
+    "#3F7CAC",
+    "#95C2E8",
+    "#81B29A",
+    "#F2CC8F",
+    "#D9B3D0"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F1A1E",
+  "tableAccent": "#6A1B5A",
+  "good": "#2E7D32",
+  "neutral": "#9E9E9E",
+  "bad": "#C62828",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#6A1B5A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#6A1B5A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#555555"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+expression DataFolder = "C:\Users\Sherlla\sdr-activity-dashboard\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 46d35b28-7e6a-5579-a676-054f90b4d9e5
+
+	annotation PBI_ResultType = Text

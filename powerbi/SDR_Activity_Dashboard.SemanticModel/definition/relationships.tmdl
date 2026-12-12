@@ -1,0 +1,15 @@
+relationship 68098a85-7c06-5b43-80c8-afe4918d5dac
+	fromColumn: Activity.rep_id
+	toColumn: Reps.rep_id
+
+relationship acffc911-fd05-508b-a21f-b75e12412cbb
+	fromColumn: Activity.week_no
+	toColumn: Weeks.week_no
+
+relationship de0514cf-ed84-51c4-88f3-654719d02417
+	fromColumn: Targets.rep_id
+	toColumn: Reps.rep_id
+
+relationship bd1b6681-be43-5501-93a5-6c36b10aa718
+	fromColumn: Targets.week_no
+	toColumn: Weeks.week_no
